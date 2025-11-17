@@ -1362,6 +1362,21 @@ body {
   font-weight: 500;
 }
 
+.filing-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--accent-blue);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.filing-link:hover {
+  color: var(--accent-blue-hover);
+  text-decoration: underline;
+}
+
 /* Bubble Watch Alert */
 .bubble-watch-alert {
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%);

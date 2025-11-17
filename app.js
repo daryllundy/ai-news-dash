@@ -155,7 +155,8 @@ const institutionalActivity = [
     date: 'November 2025',
     method: 'Synthetic Risk Transfer (SRT) / Direct Shorting',
     status: 'Active Consideration',
-    highlight: 'danger'
+    highlight: 'danger',
+    filingUrl: 'https://www.sec.gov/cgi-bin/browse-edgar?company=deutsche+bank&action=getcompany'
   },
   {
     institution: 'Scion Asset Management (Michael Burry)',
@@ -165,7 +166,8 @@ const institutionalActivity = [
     date: '2025',
     method: 'Direct Short via Put Options',
     status: 'Active Position',
-    highlight: 'purple'
+    highlight: 'purple',
+    filingUrl: 'https://www.sec.gov/cgi-bin/browse-edgar?CIK=0001649339&action=getcompany'
   },
   {
     institution: 'Various Hedge Funds',
@@ -175,7 +177,8 @@ const institutionalActivity = [
     date: '2025',
     method: 'Various derivatives and direct shorts',
     status: 'Increasing Positions',
-    highlight: 'blue'
+    highlight: 'blue',
+    filingUrl: 'https://www.sec.gov/edgar/searchedgar/companysearch.html'
   }
 ];
 
@@ -359,11 +362,11 @@ function renderShortInterestTable() {
 function renderActivityCards() {
   const container = document.getElementById('activityCards');
   container.innerHTML = '';
-  
+
   institutionalActivity.forEach(activity => {
     const card = document.createElement('div');
     card.className = `activity-card ${activity.highlight === 'danger' ? 'highlight' : activity.highlight === 'purple' ? 'highlight-purple' : ''}`;
-    
+
     card.innerHTML = `
       <div class="activity-card-header">
         <div class="institution-name">${activity.institution}</div>
@@ -377,8 +380,9 @@ function renderActivityCards() {
         <strong>Status:</strong> ${activity.status}
       </div>
       <div class="activity-method">${activity.method}</div>
+      ${activity.filingUrl ? `<a href="${activity.filingUrl}" target="_blank" class="filing-link">View SEC Filings →</a>` : ''}
     `;
-    
+
     container.appendChild(card);
   });
 }
