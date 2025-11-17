@@ -332,6 +332,11 @@ function renderShortInterestTable() {
         </span>
       </td>
     `;
+
+    // Add click handler for drill-down
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => openCompanyModal(stock.symbol));
+
     tbody.appendChild(row);
   });
 }
@@ -538,9 +543,9 @@ function renderTickerGrid() {
   stockData.forEach(stock => {
     const card = document.createElement('div');
     card.className = 'ticker-card';
-    
+
     const isPositive = stock.changePercent > 0;
-    
+
     card.innerHTML = `
       <div class="ticker-icon" style="background: ${stock.color}">
         ${stock.symbol.substring(0, 2)}
@@ -554,7 +559,10 @@ function renderTickerGrid() {
       <div class="ticker-volume">Vol: ${formatVolume(stock.volume)}</div>
       <canvas class="ticker-sparkline" data-symbol="${stock.symbol}"></canvas>
     `;
-    
+
+    // Add click handler for drill-down
+    card.addEventListener('click', () => openCompanyModal(stock.symbol));
+
     grid.appendChild(card);
   });
   
@@ -632,6 +640,157 @@ function renderNewsFeed(filter = 'all') {
     `;
     
     feed.appendChild(newsItem);
+  });
+}
+
+// Open Company Modal
+function openCompanyModal(symbol) {
+  const stock = stockData.find(s => s.symbol === symbol);
+  if (!stock) return;
+
+  const modal = document.getElementById('companyModal');
+
+  // Populate basic info
+  document.getElementById('modalCompanyName').textContent = stock.name;
+  document.getElementById('modalTicker').textContent = stock.symbol;
+  document.getElementById('modalPrice').textContent = `$${stock.price.toFixed(2)}`;
+  document.getElementById('modalShortPercent').textContent = `${stock.shortInterestPercent}%`;
+  document.getElementById('modalShortShares').textContent = formatNumber(stock.shortInterestShares);
+  document.getElementById('modalDaysToCover').textContent = stock.daysToCover;
+
+  // Render historical chart
+  renderModalHistoryChart(stock);
+
+  // Filter and display related news
+  const relatedNews = newsItems.filter(item =>
+    item.tags.some(tag => tag.includes(symbol)) ||
+    item.headline.includes(symbol) ||
+    item.headline.includes(stock.name.split(' ')[0])
+  );
+
+  const newsContainer = document.getElementById('modalNews');
+  if (relatedNews.length > 0) {
+    newsContainer.innerHTML = relatedNews.map(item => `
+      <div class="modal-news-item">
+        <div class="modal-news-headline">${item.headline}</div>
+        <div class="modal-news-meta">
+          <span>${item.source}</span> · <span>${item.time}</span>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    newsContainer.innerHTML = '<p class="no-data">No recent news for this company</p>';
+  }
+
+  // Filter and display institutional activity
+  const relatedInstitutional = institutionalActivity.filter(item =>
+    item.target.includes(symbol) || item.target.includes(stock.name.split(' ')[0])
+  );
+
+  const institutionalContainer = document.getElementById('modalInstitutional');
+  if (relatedInstitutional.length > 0) {
+    institutionalContainer.innerHTML = relatedInstitutional.map(item => `
+      <div class="modal-institutional-item">
+        <div class="modal-institutional-name">${item.institution}</div>
+        <div class="modal-institutional-action">${item.action}</div>
+        <div class="modal-institutional-details">${item.details || item.reason || ''}</div>
+      </div>
+    `).join('');
+  } else {
+    institutionalContainer.innerHTML = '<p class="no-data">No institutional activity recorded</p>';
+  }
+
+  // Show modal
+  modal.style.display = 'flex';
+}
+
+// Close Company Modal
+function closeCompanyModal() {
+  document.getElementById('companyModal').style.display = 'none';
+}
+
+// Render Modal History Chart
+function renderModalHistoryChart(stock) {
+  const canvas = document.getElementById('modalHistoryChart');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const width = canvas.offsetWidth;
+  const height = 250;
+  canvas.width = width;
+  canvas.height = height;
+
+  // Clear canvas
+  ctx.clearRect(0, 0, width, height);
+
+  const history = [...stock.history].sort((a, b) => new Date(a.date) - new Date(b.date));
+  if (history.length === 0) return;
+
+  // Chart dimensions
+  const padding = 40;
+  const chartWidth = width - 2 * padding;
+  const chartHeight = height - 2 * padding;
+
+  // Find max value for scaling
+  const maxValue = Math.max(...history.map(h => h.shortInterestPercent));
+  const minValue = Math.min(...history.map(h => h.shortInterestPercent));
+  const range = maxValue - minValue;
+
+  // Draw grid lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = padding + (chartHeight * i) / 5;
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(width - padding, y);
+    ctx.stroke();
+  }
+
+  // Draw axes labels
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '11px sans-serif';
+  for (let i = 0; i <= 5; i++) {
+    const value = maxValue - (range * i) / 5;
+    const y = padding + (chartHeight * i) / 5;
+    ctx.fillText(value.toFixed(2) + '%', 5, y + 4);
+  }
+
+  // Draw line
+  ctx.strokeStyle = stock.color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+
+  history.forEach((point, i) => {
+    const x = padding + (chartWidth * i) / (history.length - 1 || 1);
+    const y = height - padding - (chartHeight * (point.shortInterestPercent - minValue)) / (range || 1);
+
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+
+    // Draw points
+    ctx.fillStyle = stock.color;
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.stroke();
+
+  // Draw date labels
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '10px sans-serif';
+  const labelInterval = Math.ceil(history.length / 5);
+  history.forEach((point, i) => {
+    if (i % labelInterval === 0) {
+      const x = padding + (chartWidth * i) / (history.length - 1 || 1);
+      const date = new Date(point.date);
+      const label = (date.getMonth() + 1) + '/' + date.getDate();
+      ctx.fillText(label, x - 15, height - 10);
+    }
   });
 }
 
@@ -732,6 +891,22 @@ function setupEventListeners() {
       renderBarChart();
       renderTimeSeriesChart();
       renderVolatilityHeatmap();
+    }
+  });
+
+  // Modal close handlers
+  document.getElementById('closeModal').addEventListener('click', closeCompanyModal);
+
+  document.getElementById('companyModal').addEventListener('click', (e) => {
+    if (e.target.id === 'companyModal') {
+      closeCompanyModal();
+    }
+  });
+
+  // Keyboard handler for modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeCompanyModal();
     }
   });
 }

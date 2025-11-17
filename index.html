@@ -198,6 +198,58 @@
         </section>
     </main>
 
+    <!-- Company Drill-Down Modal -->
+    <div class="modal-overlay" id="companyModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-section">
+                    <h2 id="modalCompanyName">Company Details</h2>
+                    <span class="modal-ticker" id="modalTicker">TICKER</span>
+                </div>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Current Stats -->
+                <div class="modal-stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Current Price</div>
+                        <div class="stat-value" id="modalPrice">$0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Short Interest %</div>
+                        <div class="stat-value" id="modalShortPercent">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Short Interest Shares</div>
+                        <div class="stat-value" id="modalShortShares">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Days to Cover</div>
+                        <div class="stat-value" id="modalDaysToCover">0</div>
+                    </div>
+                </div>
+
+                <!-- Historical Chart -->
+                <div class="modal-section">
+                    <h3>Historical Short Interest</h3>
+                    <canvas id="modalHistoryChart" class="modal-chart"></canvas>
+                </div>
+
+                <!-- Related News -->
+                <div class="modal-section">
+                    <h3>Related News</h3>
+                    <div id="modalNews" class="modal-news-list"></div>
+                </div>
+
+                <!-- Institutional Holders -->
+                <div class="modal-section">
+                    <h3>Institutional Activity</h3>
+                    <div id="modalInstitutional" class="modal-institutional-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="app.js"></script>
 </body>
 </html>
