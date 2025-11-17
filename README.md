@@ -81,6 +81,13 @@ A real-time dashboard for tracking short interest activity, institutional positi
 - Last update timestamp
 - Transparent data provenance
 
+### 📺 **AI News Video Feed**
+- Embedded YouTube video player with multiple channel options
+- Switch between Bloomberg Technology, CNBC Tech, WSJ Tech News
+- AI research channels: Two Minute Papers, AI Explained, Yannic Kilcher
+- Modern iframe implementation with proper security attributes
+- Direct links to watch full content on YouTube
+
 ## 🎨 Tracked Stocks
 
 Currently monitoring 6 major AI sector stocks:
@@ -156,8 +163,10 @@ The Docker setup uses nginx:alpine for a minimal footprint (~20MB total image si
 ```
 ai-news-dash/
 ├── index.html          # Main HTML structure
-├── app.js             # Application logic (1,300+ lines)
-├── style.css          # Design system + dashboard styles (2,400+ lines)
+├── app.js             # Application logic (1,400+ lines)
+├── style.css          # Design system + dashboard styles (2,500+ lines)
+├── test.html          # Browser-based test suite (15 tests)
+├── test.sh            # Bash test runner (17 tests)
 ├── Dockerfile         # Docker configuration
 ├── docker-compose.yml # Docker Compose setup
 ├── .dockerignore      # Docker ignore patterns
@@ -284,6 +293,36 @@ open index.html
 # Or use live server for hot reload
 npx live-server
 ```
+
+### Running Tests
+
+The project includes a comprehensive test suite:
+
+**Browser-based tests:**
+```bash
+# Open test.html in your browser
+open test.html
+```
+The test suite includes 15 automated tests covering:
+- Data structure validation
+- Function existence checks
+- Stock data integrity
+- Format function correctness
+- YouTube configuration validation
+
+**Command-line tests:**
+```bash
+# Run the full test suite
+./test.sh
+```
+The bash script includes 17 tests covering:
+- File existence validation
+- HTML/CSS/JS structure checks
+- Data integrity validation
+- Docker build verification
+- Container HTTP serving tests
+
+All tests must pass before committing changes.
 
 ## 📜 License
 
