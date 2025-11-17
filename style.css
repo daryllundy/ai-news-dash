@@ -1362,6 +1362,109 @@ body {
   font-weight: 500;
 }
 
+/* Bubble Watch Alert */
+.bubble-watch-alert {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-left: 4px solid var(--danger);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.bubble-watch-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.bubble-watch-alert strong {
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+}
+
+.bubble-watch-text {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  margin: 0.25rem 0 0 0;
+}
+
+/* Volatile Stocks Section */
+.volatile-stocks-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.volatile-stocks-section h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.volatile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.volatile-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.volatile-item:hover {
+  border-color: var(--warning);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+}
+
+.volatile-item-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.volatile-symbol {
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.volatile-name {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.volatile-item-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.volatile-badge {
+  background: linear-gradient(135deg, var(--warning), var(--danger));
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.volatile-short {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
 /* Ticker Grid */
 .ticker-grid {
   display: grid;
@@ -1380,10 +1483,35 @@ body {
   overflow: hidden;
 }
 
+.ticker-card.bubble-watch {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(239, 68, 68, 0.05) 100%);
+}
+
+.ticker-card.bubble-watch:hover {
+  border-color: var(--danger);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  transform: translateY(-2px);
+}
+
 .ticker-card:hover {
   border-color: var(--accent-blue);
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
   transform: translateY(-2px);
+}
+
+.bubble-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: linear-gradient(135deg, var(--warning), var(--danger));
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  z-index: 1;
 }
 
 .ticker-icon {
@@ -1431,6 +1559,13 @@ body {
 
 .ticker-change.negative {
   color: var(--danger);
+}
+
+.ticker-volatility {
+  font-size: 0.75rem;
+  color: var(--warning);
+  margin-bottom: 0.25rem;
+  font-weight: 600;
 }
 
 .ticker-volume {

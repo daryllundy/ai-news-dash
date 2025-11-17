@@ -248,6 +248,7 @@ function init() {
   renderBarChart();
   renderTimeSeriesChart();
   renderVolatilityHeatmap();
+  renderVolatileStocksList();
   renderTickerGrid();
   renderNewsFeed();
   
@@ -535,18 +536,72 @@ function renderVolatilityHeatmap() {
   });
 }
 
+// Calculate stock volatility
+function getStockVolatility(stock) {
+  const history = getFilteredHistory(stock);
+  if (history.length < 2) return 0;
+
+  const changes = [];
+  for (let i = 1; i < history.length; i++) {
+    const change = ((history[i].shortInterestPercent - history[i - 1].shortInterestPercent) /
+                   history[i - 1].shortInterestPercent) * 100;
+    changes.push(change);
+  }
+
+  const mean = changes.reduce((a, b) => a + b, 0) / changes.length;
+  const variance = changes.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / changes.length;
+  return Math.sqrt(variance);
+}
+
+// Check if stock is on bubble watchlist
+function isBubbleWatch(stock) {
+  const volatility = getStockVolatility(stock);
+  return volatility > 2 || stock.shortInterestPercent > 5; // High volatility or high short interest
+}
+
+// Render Volatile Stocks List
+function renderVolatileStocksList() {
+  const container = document.getElementById('volatileStocksList');
+  if (!container) return;
+
+  // Calculate volatility for all stocks and sort
+  const stocksWithVolatility = stockData.map(stock => ({
+    ...stock,
+    volatility: getStockVolatility(stock)
+  })).sort((a, b) => b.volatility - a.volatility);
+
+  // Show top 3 most volatile
+  const topVolatile = stocksWithVolatility.slice(0, 3);
+
+  container.innerHTML = topVolatile.map(stock => `
+    <div class="volatile-item">
+      <div class="volatile-item-left">
+        <span class="volatile-symbol" style="color: ${stock.color}">${stock.symbol}</span>
+        <span class="volatile-name">${stock.name.split(' ')[0]}</span>
+      </div>
+      <div class="volatile-item-right">
+        <span class="volatile-badge">⚡ ${stock.volatility.toFixed(2)}%</span>
+        <span class="volatile-short">${stock.shortInterestPercent}% SI</span>
+      </div>
+    </div>
+  `).join('');
+}
+
 // Render Ticker Grid
 function renderTickerGrid() {
   const grid = document.getElementById('tickerGrid');
   grid.innerHTML = '';
-  
+
   stockData.forEach(stock => {
     const card = document.createElement('div');
-    card.className = 'ticker-card';
+    const isBubble = isBubbleWatch(stock);
+    card.className = `ticker-card ${isBubble ? 'bubble-watch' : ''}`;
 
     const isPositive = stock.changePercent > 0;
+    const volatility = getStockVolatility(stock);
 
     card.innerHTML = `
+      ${isBubble ? '<div class="bubble-badge">🔥 WATCHLIST</div>' : ''}
       <div class="ticker-icon" style="background: ${stock.color}">
         ${stock.symbol.substring(0, 2)}
       </div>
@@ -556,6 +611,7 @@ function renderTickerGrid() {
       <div class="ticker-change ${isPositive ? 'positive' : 'negative'}">
         ${isPositive ? '▲' : '▼'} ${Math.abs(stock.changePercent).toFixed(2)}%
       </div>
+      <div class="ticker-volatility">Volatility: ${volatility.toFixed(2)}%</div>
       <div class="ticker-volume">Vol: ${formatVolume(stock.volume)}</div>
       <canvas class="ticker-sparkline" data-symbol="${stock.symbol}"></canvas>
     `;
