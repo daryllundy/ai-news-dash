@@ -24,6 +24,12 @@
                     <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
                 </svg>
             </button>
+            <button class="icon-btn" id="alertsBtn" title="Alerts & Watchlist">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+            </button>
             <button class="icon-btn" id="settingsBtn" title="Settings">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3"/>
@@ -212,6 +218,56 @@
             </div>
         </section>
     </main>
+
+    <!-- Alerts Settings Modal -->
+    <div class="modal-overlay" id="alertsModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Alerts & Watchlist</h2>
+                <button class="modal-close" id="closeAlertsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Notification Permission -->
+                <div class="alerts-section">
+                    <h3>Browser Notifications</h3>
+                    <div class="notification-status">
+                        <span id="notificationStatus">Permission: <strong id="permissionText">Not requested</strong></span>
+                        <button class="btn btn--primary btn--sm" id="enableNotifications">Enable Notifications</button>
+                    </div>
+                </div>
+
+                <!-- Alert Rules -->
+                <div class="alerts-section">
+                    <h3>Active Alert Rules</h3>
+                    <div id="alertRulesList" class="alert-rules-list"></div>
+                    <button class="btn btn--secondary btn--sm" id="addAlertRule">+ Add Alert Rule</button>
+                </div>
+
+                <!-- Add Alert Form (hidden by default) -->
+                <div id="addAlertForm" class="add-alert-form" style="display: none;">
+                    <h4>Create Alert Rule</h4>
+                    <div class="form-group">
+                        <label class="form-label">Stock</label>
+                        <select id="alertStock" class="form-control">
+                            <option value="">Select a stock...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alert Type</label>
+                        <select id="alertType" class="form-control">
+                            <option value="short_interest_spike">Short Interest Spike (>2%)</option>
+                            <option value="price_change">Price Change (>5%)</option>
+                            <option value="news">New News Mention</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn--primary btn--sm" id="saveAlert">Save Alert</button>
+                        <button class="btn btn--secondary btn--sm" id="cancelAlert">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Company Drill-Down Modal -->
     <div class="modal-overlay" id="companyModal" style="display: none;">

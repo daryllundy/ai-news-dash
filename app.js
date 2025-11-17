@@ -237,6 +237,8 @@ let lastUpdateTime = Date.now();
 let selectedTimeframe = '1week'; // '1week', '1month', 'custom'
 let customStartDate = null;
 let customEndDate = null;
+let alertRules = JSON.parse(localStorage.getItem('alertRules') || '[]');
+let previousStockData = {};
 
 // Initialize
 function init() {
@@ -254,6 +256,17 @@ function init() {
   
   setupEventListeners();
   startTickerUpdates();
+
+  // Initialize previous stock data
+  stockData.forEach(stock => {
+    previousStockData[stock.symbol] = {
+      price: stock.price,
+      shortInterestPercent: stock.shortInterestPercent
+    };
+  });
+
+  // Check alerts periodically
+  setInterval(checkAlerts, 30000); // Check every 30 seconds
   
   // Show alert banner initially
   setTimeout(() => {
@@ -963,7 +976,223 @@ function setupEventListeners() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeCompanyModal();
+      closeAlertsModal();
     }
+  });
+
+  // Alerts modal handlers
+  document.getElementById('alertsBtn').addEventListener('click', openAlertsModal);
+  document.getElementById('closeAlertsModal').addEventListener('click', closeAlertsModal);
+
+  document.getElementById('alertsModal').addEventListener('click', (e) => {
+    if (e.target.id === 'alertsModal') {
+      closeAlertsModal();
+    }
+  });
+
+  document.getElementById('enableNotifications').addEventListener('click', requestNotificationPermission);
+  document.getElementById('addAlertRule').addEventListener('click', showAddAlertForm);
+  document.getElementById('saveAlert').addEventListener('click', saveAlertRule);
+  document.getElementById('cancelAlert').addEventListener('click', hideAddAlertForm);
+}
+
+// Alerts and Notifications
+function openAlertsModal() {
+  const modal = document.getElementById('alertsModal');
+
+  // Populate stock dropdown
+  const stockSelect = document.getElementById('alertStock');
+  stockSelect.innerHTML = '<option value="">Select a stock...</option>' +
+    stockData.map(stock => `<option value="${stock.symbol}">${stock.symbol} - ${stock.name}</option>`).join('');
+
+  // Update notification status
+  updateNotificationStatus();
+
+  // Render alert rules
+  renderAlertRules();
+
+  modal.style.display = 'flex';
+}
+
+function closeAlertsModal() {
+  document.getElementById('alertsModal').style.display = 'none';
+  hideAddAlertForm();
+}
+
+function updateNotificationStatus() {
+  const permissionText = document.getElementById('permissionText');
+  const enableBtn = document.getElementById('enableNotifications');
+
+  if (!('Notification' in window)) {
+    permissionText.textContent = 'Not supported';
+    enableBtn.disabled = true;
+  } else {
+    permissionText.textContent = Notification.permission;
+    enableBtn.disabled = Notification.permission === 'granted';
+  }
+}
+
+function requestNotificationPermission() {
+  if ('Notification' in window) {
+    Notification.requestPermission().then(permission => {
+      updateNotificationStatus();
+      if (permission === 'granted') {
+        showNotification('Notifications Enabled', 'You will now receive alerts for your watchlist stocks');
+      }
+    });
+  }
+}
+
+function showNotification(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification(title, {
+      body: body,
+      icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">📊</text></svg>'
+    });
+  }
+}
+
+function showAddAlertForm() {
+  document.getElementById('addAlertForm').style.display = 'block';
+  document.getElementById('addAlertRule').style.display = 'none';
+}
+
+function hideAddAlertForm() {
+  document.getElementById('addAlertForm').style.display = 'none';
+  document.getElementById('addAlertRule').style.display = 'block';
+  document.getElementById('alertStock').value = '';
+  document.getElementById('alertType').value = 'short_interest_spike';
+}
+
+function saveAlertRule() {
+  const symbol = document.getElementById('alertStock').value;
+  const type = document.getElementById('alertType').value;
+
+  if (!symbol) {
+    alert('Please select a stock');
+    return;
+  }
+
+  const rule = {
+    id: Date.now(),
+    symbol,
+    type,
+    enabled: true,
+    createdAt: new Date().toISOString()
+  };
+
+  alertRules.push(rule);
+  localStorage.setItem('alertRules', JSON.stringify(alertRules));
+
+  renderAlertRules();
+  hideAddAlertForm();
+}
+
+function deleteAlertRule(id) {
+  alertRules = alertRules.filter(rule => rule.id !== id);
+  localStorage.setItem('alertRules', JSON.stringify(alertRules));
+  renderAlertRules();
+}
+
+function toggleAlertRule(id) {
+  const rule = alertRules.find(r => r.id === id);
+  if (rule) {
+    rule.enabled = !rule.enabled;
+    localStorage.setItem('alertRules', JSON.stringify(alertRules));
+    renderAlertRules();
+  }
+}
+
+function renderAlertRules() {
+  const container = document.getElementById('alertRulesList');
+
+  if (alertRules.length === 0) {
+    container.innerHTML = '<p class="no-data">No alert rules configured. Add one to get started!</p>';
+    return;
+  }
+
+  const typeLabels = {
+    'short_interest_spike': 'Short Interest Spike >2%',
+    'price_change': 'Price Change >5%',
+    'news': 'New News Mention'
+  };
+
+  container.innerHTML = alertRules.map(rule => {
+    const stock = stockData.find(s => s.symbol === rule.symbol);
+    return `
+      <div class="alert-rule-item ${rule.enabled ? '' : 'disabled'}">
+        <div class="alert-rule-info">
+          <strong>${rule.symbol}</strong> - ${typeLabels[rule.type]}
+        </div>
+        <div class="alert-rule-actions">
+          <label class="toggle-switch-small">
+            <input type="checkbox" ${rule.enabled ? 'checked' : ''} onchange="toggleAlertRule(${rule.id})">
+            <span class="toggle-slider-small"></span>
+          </label>
+          <button class="btn-icon-small" onclick="deleteAlertRule(${rule.id})" title="Delete">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function checkAlerts() {
+  alertRules.filter(rule => rule.enabled).forEach(rule => {
+    const stock = stockData.find(s => s.symbol === rule.symbol);
+    if (!stock) return;
+
+    const previous = previousStockData[stock.symbol];
+    if (!previous) return;
+
+    let shouldAlert = false;
+    let message = '';
+
+    switch (rule.type) {
+      case 'short_interest_spike':
+        const siChange = stock.shortInterestPercent - previous.shortInterestPercent;
+        if (siChange > 2) {
+          shouldAlert = true;
+          message = `Short interest spiked by ${siChange.toFixed(2)}%`;
+        }
+        break;
+
+      case 'price_change':
+        const priceChange = Math.abs(((stock.price - previous.price) / previous.price) * 100);
+        if (priceChange > 5) {
+          shouldAlert = true;
+          message = `Price changed by ${priceChange.toFixed(2)}%`;
+        }
+        break;
+
+      case 'news':
+        // Simplified: trigger if there are news items about this stock
+        const hasNews = newsItems.some(item =>
+          item.tags.some(tag => tag.includes(stock.symbol)) ||
+          item.headline.includes(stock.symbol)
+        );
+        if (hasNews && Math.random() > 0.95) { // Occasional trigger for demo
+          shouldAlert = true;
+          message = 'New news article mentions this stock';
+        }
+        break;
+    }
+
+    if (shouldAlert) {
+      showNotification(`Alert: ${stock.symbol}`, message);
+    }
+  });
+
+  // Update previous data
+  stockData.forEach(stock => {
+    previousStockData[stock.symbol] = {
+      price: stock.price,
+      shortInterestPercent: stock.shortInterestPercent
+    };
   });
 }
 
