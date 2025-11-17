@@ -57,6 +57,20 @@
                 </button>
             </div>
             <div class="panel-content" id="shortInterest">
+                <!-- Timeframe Selector -->
+                <div class="timeframe-selector">
+                    <label for="timeframeSelect" class="timeframe-label">Timeframe:</label>
+                    <button class="timeframe-btn active" data-timeframe="1week">1 Week</button>
+                    <button class="timeframe-btn" data-timeframe="1month">1 Month</button>
+                    <button class="timeframe-btn" data-timeframe="custom">Custom</button>
+                    <div class="custom-date-range" id="customDateRange" style="display: none;">
+                        <input type="date" id="startDate" class="date-input" placeholder="Start">
+                        <span>to</span>
+                        <input type="date" id="endDate" class="date-input" placeholder="End">
+                        <button class="apply-date-btn" id="applyDateRange">Apply</button>
+                    </div>
+                </div>
+
                 <!-- Filter Buttons -->
                 <div class="filter-buttons">
                     <button class="filter-btn active" data-filter="all">All</button>

@@ -1,4 +1,4 @@
-// Data
+// Data with historical tracking
 const stockData = [
   {
     symbol: 'NVDA',
@@ -9,7 +9,20 @@ const stockData = [
     price: 186.44,
     changePercent: -2.3,
     volume: 167970000,
-    color: '#76b900'
+    color: '#76b900',
+    history: [
+      { date: '2025-11-10', shortInterestPercent: 0.98, shortInterestShares: 230000000 },
+      { date: '2025-11-11', shortInterestPercent: 0.99, shortInterestShares: 232500000 },
+      { date: '2025-11-12', shortInterestPercent: 1.00, shortInterestShares: 234000000 },
+      { date: '2025-11-13', shortInterestPercent: 1.01, shortInterestShares: 236000000 },
+      { date: '2025-11-14', shortInterestPercent: 1.01, shortInterestShares: 237000000 },
+      { date: '2025-11-15', shortInterestPercent: 1.02, shortInterestShares: 238000000 },
+      { date: '2025-11-16', shortInterestPercent: 1.02, shortInterestShares: 238300000 },
+      { date: '2025-11-17', shortInterestPercent: 1.02, shortInterestShares: 238600000 },
+      { date: '2025-10-20', shortInterestPercent: 0.85, shortInterestShares: 200000000 },
+      { date: '2025-10-27', shortInterestPercent: 0.92, shortInterestShares: 215000000 },
+      { date: '2025-11-03', shortInterestPercent: 0.96, shortInterestShares: 225000000 }
+    ]
   },
   {
     symbol: 'MSFT',
@@ -20,7 +33,20 @@ const stockData = [
     price: 425.67,
     changePercent: 0.8,
     volume: 28500000,
-    color: '#00a4ef'
+    color: '#00a4ef',
+    history: [
+      { date: '2025-11-10', shortInterestPercent: 0.54, shortInterestShares: 42000000 },
+      { date: '2025-11-11', shortInterestPercent: 0.55, shortInterestShares: 42500000 },
+      { date: '2025-11-12', shortInterestPercent: 0.56, shortInterestShares: 43200000 },
+      { date: '2025-11-13', shortInterestPercent: 0.57, shortInterestShares: 44000000 },
+      { date: '2025-11-14', shortInterestPercent: 0.57, shortInterestShares: 44200000 },
+      { date: '2025-11-15', shortInterestPercent: 0.58, shortInterestShares: 44500000 },
+      { date: '2025-11-16', shortInterestPercent: 0.58, shortInterestShares: 44800000 },
+      { date: '2025-11-17', shortInterestPercent: 0.58, shortInterestShares: 45000000 },
+      { date: '2025-10-20', shortInterestPercent: 0.48, shortInterestShares: 37000000 },
+      { date: '2025-10-27', shortInterestPercent: 0.51, shortInterestShares: 39500000 },
+      { date: '2025-11-03', shortInterestPercent: 0.53, shortInterestShares: 41000000 }
+    ]
   },
   {
     symbol: 'GOOGL',
@@ -31,7 +57,20 @@ const stockData = [
     price: 178.32,
     changePercent: 1.2,
     volume: 19200000,
-    color: '#4285f4'
+    color: '#4285f4',
+    history: [
+      { date: '2025-11-10', shortInterestPercent: 0.41, shortInterestShares: 29800000 },
+      { date: '2025-11-11', shortInterestPercent: 0.42, shortInterestShares: 30500000 },
+      { date: '2025-11-12', shortInterestPercent: 0.42, shortInterestShares: 30800000 },
+      { date: '2025-11-13', shortInterestPercent: 0.43, shortInterestShares: 31200000 },
+      { date: '2025-11-14', shortInterestPercent: 0.43, shortInterestShares: 31400000 },
+      { date: '2025-11-15', shortInterestPercent: 0.44, shortInterestShares: 31700000 },
+      { date: '2025-11-16', shortInterestPercent: 0.44, shortInterestShares: 31850000 },
+      { date: '2025-11-17', shortInterestPercent: 0.44, shortInterestShares: 32000000 },
+      { date: '2025-10-20', shortInterestPercent: 0.38, shortInterestShares: 27500000 },
+      { date: '2025-10-27', shortInterestPercent: 0.39, shortInterestShares: 28500000 },
+      { date: '2025-11-03', shortInterestPercent: 0.40, shortInterestShares: 29000000 }
+    ]
   },
   {
     symbol: 'META',
@@ -42,7 +81,20 @@ const stockData = [
     price: 612.45,
     changePercent: -0.5,
     volume: 14800000,
-    color: '#0668e1'
+    color: '#0668e1',
+    history: [
+      { date: '2025-11-10', shortInterestPercent: 0.49, shortInterestShares: 26200000 },
+      { date: '2025-11-11', shortInterestPercent: 0.50, shortInterestShares: 26700000 },
+      { date: '2025-11-12', shortInterestPercent: 0.50, shortInterestShares: 27000000 },
+      { date: '2025-11-13', shortInterestPercent: 0.51, shortInterestShares: 27300000 },
+      { date: '2025-11-14', shortInterestPercent: 0.51, shortInterestShares: 27500000 },
+      { date: '2025-11-15', shortInterestPercent: 0.52, shortInterestShares: 27700000 },
+      { date: '2025-11-16', shortInterestPercent: 0.52, shortInterestShares: 27900000 },
+      { date: '2025-11-17', shortInterestPercent: 0.52, shortInterestShares: 28000000 },
+      { date: '2025-10-20', shortInterestPercent: 0.45, shortInterestShares: 24000000 },
+      { date: '2025-10-27', shortInterestPercent: 0.47, shortInterestShares: 25200000 },
+      { date: '2025-11-03', shortInterestPercent: 0.48, shortInterestShares: 25800000 }
+    ]
   },
   {
     symbol: 'AMD',
@@ -53,7 +105,20 @@ const stockData = [
     price: 143.78,
     changePercent: -1.8,
     volume: 52300000,
-    color: '#ed1c24'
+    color: '#ed1c24',
+    history: [
+      { date: '2025-11-10', shortInterestPercent: 5.5, shortInterestShares: 84500000 },
+      { date: '2025-11-11', shortInterestPercent: 5.6, shortInterestShares: 86000000 },
+      { date: '2025-11-12', shortInterestPercent: 5.6, shortInterestShares: 86500000 },
+      { date: '2025-11-13', shortInterestPercent: 5.7, shortInterestShares: 87500000 },
+      { date: '2025-11-14', shortInterestPercent: 5.7, shortInterestShares: 88000000 },
+      { date: '2025-11-15', shortInterestPercent: 5.8, shortInterestShares: 88400000 },
+      { date: '2025-11-16', shortInterestPercent: 5.8, shortInterestShares: 88700000 },
+      { date: '2025-11-17', shortInterestPercent: 5.8, shortInterestShares: 89000000 },
+      { date: '2025-10-20', shortInterestPercent: 4.8, shortInterestShares: 73500000 },
+      { date: '2025-10-27', shortInterestPercent: 5.2, shortInterestShares: 79800000 },
+      { date: '2025-11-03', shortInterestPercent: 5.4, shortInterestShares: 82900000 }
+    ]
   },
   {
     symbol: 'PLTR',
@@ -64,7 +129,20 @@ const stockData = [
     price: 68.92,
     changePercent: -4.2,
     volume: 78900000,
-    color: '#101820'
+    color: '#101820',
+    history: [
+      { date: '2025-11-10', shortInterestPercent: 7.8, shortInterestShares: 119000000 },
+      { date: '2025-11-11', shortInterestPercent: 7.9, shortInterestShares: 120500000 },
+      { date: '2025-11-12', shortInterestPercent: 8.0, shortInterestShares: 122000000 },
+      { date: '2025-11-13', shortInterestPercent: 8.0, shortInterestShares: 122500000 },
+      { date: '2025-11-14', shortInterestPercent: 8.1, shortInterestShares: 123500000 },
+      { date: '2025-11-15', shortInterestPercent: 8.1, shortInterestShares: 124000000 },
+      { date: '2025-11-16', shortInterestPercent: 8.2, shortInterestShares: 124500000 },
+      { date: '2025-11-17', shortInterestPercent: 8.2, shortInterestShares: 125000000 },
+      { date: '2025-10-20', shortInterestPercent: 6.5, shortInterestShares: 99000000 },
+      { date: '2025-10-27', shortInterestPercent: 7.1, shortInterestShares: 108000000 },
+      { date: '2025-11-03', shortInterestPercent: 7.6, shortInterestShares: 115800000 }
+    ]
   }
 ];
 
@@ -156,6 +234,9 @@ const newsItems = [
 let currentSort = { column: null, ascending: true };
 let tickerUpdateInterval;
 let lastUpdateTime = Date.now();
+let selectedTimeframe = '1week'; // '1week', '1month', 'custom'
+let customStartDate = null;
+let customEndDate = null;
 
 // Initialize
 function init() {
@@ -191,16 +272,52 @@ function updateDateTime() {
   document.getElementById('currentTime').textContent = now.toLocaleDateString('en-US', options);
 }
 
+// Get filtered history based on timeframe
+function getFilteredHistory(stock) {
+  if (!stock.history || stock.history.length === 0) return [];
+
+  const sortedHistory = [...stock.history].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const now = new Date('2025-11-17');
+
+  if (selectedTimeframe === '1week') {
+    const oneWeekAgo = new Date(now);
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    return sortedHistory.filter(h => new Date(h.date) >= oneWeekAgo);
+  } else if (selectedTimeframe === '1month') {
+    const oneMonthAgo = new Date(now);
+    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+    return sortedHistory.filter(h => new Date(h.date) >= oneMonthAgo);
+  } else if (selectedTimeframe === 'custom' && customStartDate && customEndDate) {
+    return sortedHistory.filter(h => {
+      const date = new Date(h.date);
+      return date >= customStartDate && date <= customEndDate;
+    });
+  }
+
+  return sortedHistory;
+}
+
+// Calculate change over timeframe
+function calculateChange(stock) {
+  const history = getFilteredHistory(stock);
+  if (history.length < 2) return 0;
+
+  const oldest = history[0];
+  const newest = history[history.length - 1];
+
+  return ((newest.shortInterestPercent - oldest.shortInterestPercent) / oldest.shortInterestPercent * 100).toFixed(1);
+}
+
 // Render Short Interest Table
 function renderShortInterestTable() {
   const tbody = document.getElementById('shortInterestTableBody');
   tbody.innerHTML = '';
-  
+
   stockData.forEach(stock => {
     const row = document.createElement('tr');
-    const changePercent = (Math.random() * 4 - 2).toFixed(1);
+    const changePercent = calculateChange(stock);
     const isPositive = parseFloat(changePercent) > 0;
-    
+
     row.innerHTML = `
       <td class="company-cell">${stock.name}</td>
       <td><span class="ticker-badge">${stock.symbol}</span></td>
@@ -437,6 +554,38 @@ function setupEventListeners() {
       startTickerUpdates();
     } else {
       stopTickerUpdates();
+    }
+  });
+
+  // Timeframe selector
+  document.querySelectorAll('.timeframe-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      selectedTimeframe = e.target.dataset.timeframe;
+
+      // Show/hide custom date range
+      const customDateRange = document.getElementById('customDateRange');
+      if (selectedTimeframe === 'custom') {
+        customDateRange.style.display = 'flex';
+      } else {
+        customDateRange.style.display = 'none';
+        renderShortInterestTable();
+        renderBarChart();
+      }
+    });
+  });
+
+  // Apply custom date range
+  document.getElementById('applyDateRange').addEventListener('click', () => {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+
+    if (startDate && endDate) {
+      customStartDate = new Date(startDate);
+      customEndDate = new Date(endDate);
+      renderShortInterestTable();
+      renderBarChart();
     }
   });
 }
