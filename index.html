@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sector Short Interest Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-left">
+            <h1>AI Sector Short Interest Dashboard</h1>
+            <p class="subtitle">Real-time tracking of institutional shorting activity</p>
+        </div>
+        <div class="header-right">
+            <div class="status-indicator">
+                <span class="status-dot live"></span>
+                <span id="status-text">Live</span>
+            </div>
+            <div class="current-time" id="currentTime">Monday, Nov 17, 2025 7:00 AM</div>
+            <button class="icon-btn" id="refreshBtn" title="Refresh Data">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                </svg>
+            </button>
+            <button class="icon-btn" id="settingsBtn" title="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6m0 6v6m8.66-15.66l-4.24 4.24M7.76 16.24l-4.24 4.24M23 12h-6m-6 0H1m15.66 8.66l-4.24-4.24M7.76 7.76L3.52 3.52"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Alert Banner -->
+    <div class="alert-banner" id="alertBanner" style="display: none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="alertMessage">Significant short interest spike detected in PLTR (+2.1%)</span>
+        <button class="close-alert" id="closeAlert">&times;</button>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+        <!-- Panel 1: Short Interest Monitor -->
+        <section class="panel panel-short-interest">
+            <div class="panel-header">
+                <h2>AI Sector Short Interest Tracker</h2>
+                <button class="collapse-btn" data-target="shortInterest">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <div class="panel-content" id="shortInterest">
+                <!-- Filter Buttons -->
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="high">High Short Interest</button>
+                    <button class="filter-btn" data-filter="recent">Recent Changes</button>
+                </div>
+
+                <!-- Short Interest Table -->
+                <div class="table-container">
+                    <table class="data-table" id="shortInterestTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="company">Company <span class="sort-indicator"></span></th>
+                                <th class="sortable" data-sort="ticker">Ticker <span class="sort-indicator"></span></th>
+                                <th class="sortable" data-sort="shares">Short Interest <span class="sort-indicator"></span></th>
+                                <th class="sortable" data-sort="percent">% of Float <span class="sort-indicator"></span></th>
+                                <th class="sortable" data-sort="days">Days to Cover <span class="sort-indicator"></span></th>
+                                <th class="sortable" data-sort="change">Change <span class="sort-indicator"></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="shortInterestTableBody">
+                            <!-- Data populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="chart-section">
+                    <h3>Short Interest Comparison</h3>
+                    <div class="bar-chart" id="shortInterestChart"></div>
+                </div>
+
+                <!-- Notable Institutional Activity -->
+                <div class="institutional-activity">
+                    <h3>Notable Institutional Activity</h3>
+                    <div class="activity-cards" id="activityCards">
+                        <!-- Cards populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 2: Stock Ticker Panel -->
+        <section class="panel panel-tickers">
+            <div class="panel-header">
+                <h2>AI Company Stock Prices</h2>
+                <div class="header-controls">
+                    <span class="last-updated" id="tickerLastUpdated">Updated 2s ago</span>
+                    <button class="collapse-btn" data-target="tickers">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="panel-content" id="tickers">
+                <div class="ticker-grid" id="tickerGrid">
+                    <!-- Ticker cards populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 3: News & Video Feed -->
+        <section class="panel panel-news">
+            <div class="panel-header">
+                <h2>AI Market News</h2>
+                <button class="collapse-btn" data-target="news">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <div class="panel-content" id="news">
+                <!-- News Filter Buttons -->
+                <div class="filter-buttons news-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="Short Selling">Short Selling</button>
+                    <button class="filter-btn" data-filter="AI Companies">AI Companies</button>
+                    <button class="filter-btn" data-filter="Regulatory">Regulatory</button>
+                </div>
+
+                <!-- Auto-refresh Toggle -->
+                <div class="auto-refresh-toggle">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoRefreshToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span>Auto-refresh</span>
+                </div>
+
+                <!-- News Feed -->
+                <div class="news-feed" id="newsFeed">
+                    <!-- News items populated by JS -->
+                </div>
+
+                <!-- Bloomberg Video Section -->
+                <div class="video-section">
+                    <h3>Bloomberg Markets &amp; Tech</h3>
+                    <div class="video-embed">
+                        <iframe 
+                            width="100%" 
+                            height="200" 
+                            src="https://www.youtube.com/embed/videoseries?list=PL5C99E478C89CFF8F" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <p class="video-title">Latest Bloomberg Markets &amp; Technology Updates</p>
+                    <a href="https://www.youtube.com/@markets" target="_blank" class="watch-link">Watch on YouTube →</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

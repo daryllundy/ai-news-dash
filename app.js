@@ -1,0 +1,530 @@
+// Data
+const stockData = [
+  {
+    symbol: 'NVDA',
+    name: 'Nvidia Corporation',
+    shortInterestShares: 238600000,
+    shortInterestPercent: 1.02,
+    daysToCover: 1.35,
+    price: 186.44,
+    changePercent: -2.3,
+    volume: 167970000,
+    color: '#76b900'
+  },
+  {
+    symbol: 'MSFT',
+    name: 'Microsoft Corporation',
+    shortInterestShares: 45000000,
+    shortInterestPercent: 0.58,
+    daysToCover: 0.9,
+    price: 425.67,
+    changePercent: 0.8,
+    volume: 28500000,
+    color: '#00a4ef'
+  },
+  {
+    symbol: 'GOOGL',
+    name: 'Alphabet Inc.',
+    shortInterestShares: 32000000,
+    shortInterestPercent: 0.44,
+    daysToCover: 1.1,
+    price: 178.32,
+    changePercent: 1.2,
+    volume: 19200000,
+    color: '#4285f4'
+  },
+  {
+    symbol: 'META',
+    name: 'Meta Platforms Inc.',
+    shortInterestShares: 28000000,
+    shortInterestPercent: 0.52,
+    daysToCover: 0.8,
+    price: 612.45,
+    changePercent: -0.5,
+    volume: 14800000,
+    color: '#0668e1'
+  },
+  {
+    symbol: 'AMD',
+    name: 'Advanced Micro Devices',
+    shortInterestShares: 89000000,
+    shortInterestPercent: 5.8,
+    daysToCover: 2.3,
+    price: 143.78,
+    changePercent: -1.8,
+    volume: 52300000,
+    color: '#ed1c24'
+  },
+  {
+    symbol: 'PLTR',
+    name: 'Palantir Technologies',
+    shortInterestShares: 125000000,
+    shortInterestPercent: 8.2,
+    daysToCover: 3.1,
+    price: 68.92,
+    changePercent: -4.2,
+    volume: 78900000,
+    color: '#101820'
+  }
+];
+
+const institutionalActivity = [
+  {
+    institution: 'Deutsche Bank',
+    action: 'Considering AI Stock Basket Short',
+    target: 'AI Sector (NVDA, PLTR, others)',
+    reason: 'Hedging multi-billion data center exposure',
+    date: 'November 2025',
+    method: 'Synthetic Risk Transfer (SRT) / Direct Shorting',
+    status: 'Active Consideration',
+    highlight: 'danger'
+  },
+  {
+    institution: 'Scion Asset Management (Michael Burry)',
+    action: 'Large Short Positions',
+    target: 'NVDA and PLTR',
+    details: '~80% of portfolio, $1B+ notional',
+    date: '2025',
+    method: 'Direct Short via Put Options',
+    status: 'Active Position',
+    highlight: 'purple'
+  },
+  {
+    institution: 'Various Hedge Funds',
+    action: 'Increased AI Shorts',
+    target: 'AI Sector',
+    reason: 'AI bubble concerns',
+    date: '2025',
+    method: 'Various derivatives and direct shorts',
+    status: 'Increasing Positions',
+    highlight: 'blue'
+  }
+];
+
+const newsItems = [
+  {
+    headline: 'Deutsche Bank Explores Hedging Strategies as AI Data Center Investments Surge',
+    source: 'Financial Times',
+    time: '2 hours ago',
+    tags: ['Short Selling', 'Hedge Funds', 'AI']
+  },
+  {
+    headline: "Michael Burry's Scion Fund Takes Massive Short Position Against Nvidia",
+    source: 'Bloomberg',
+    time: '5 hours ago',
+    tags: ['Short Selling', 'AI Companies', 'NVDA']
+  },
+  {
+    headline: 'Short Interest in Palantir Reaches Multi-Year High Amid Valuation Concerns',
+    source: 'MarketWatch',
+    time: '8 hours ago',
+    tags: ['Short Selling', 'AI Companies', 'PLTR']
+  },
+  {
+    headline: 'AI Bubble Warnings Intensify as Tech Sector Concentration Hits Record Levels',
+    source: 'CNBC',
+    time: '1 day ago',
+    tags: ['Markets', 'AI', 'Regulatory']
+  },
+  {
+    headline: 'Institutional Investors Split on AI Sector Outlook for 2025',
+    source: 'Wall Street Journal',
+    time: '1 day ago',
+    tags: ['Hedge Funds', 'AI Companies']
+  },
+  {
+    headline: 'Short Sellers Target AI Infrastructure Plays Amid Pricing Pressure',
+    source: 'Reuters',
+    time: '2 days ago',
+    tags: ['Short Selling', 'Markets']
+  },
+  {
+    headline: 'Nvidia Reports Strong Quarter But Short Interest Climbs to 238M Shares',
+    source: 'Seeking Alpha',
+    time: '2 days ago',
+    tags: ['NVDA', 'AI Companies']
+  },
+  {
+    headline: 'SEC Increases Scrutiny of Synthetic Risk Transfer Products in Banking Sector',
+    source: 'Financial Times',
+    time: '3 days ago',
+    tags: ['Regulatory', 'Hedge Funds']
+  }
+];
+
+// State
+let currentSort = { column: null, ascending: true };
+let tickerUpdateInterval;
+let lastUpdateTime = Date.now();
+
+// Initialize
+function init() {
+  updateDateTime();
+  setInterval(updateDateTime, 1000);
+  
+  renderShortInterestTable();
+  renderActivityCards();
+  renderBarChart();
+  renderTickerGrid();
+  renderNewsFeed();
+  
+  setupEventListeners();
+  startTickerUpdates();
+  
+  // Show alert banner initially
+  setTimeout(() => {
+    document.getElementById('alertBanner').style.display = 'flex';
+  }, 1000);
+}
+
+// Update Date/Time
+function updateDateTime() {
+  const now = new Date();
+  const options = { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit'
+  };
+  document.getElementById('currentTime').textContent = now.toLocaleDateString('en-US', options);
+}
+
+// Render Short Interest Table
+function renderShortInterestTable() {
+  const tbody = document.getElementById('shortInterestTableBody');
+  tbody.innerHTML = '';
+  
+  stockData.forEach(stock => {
+    const row = document.createElement('tr');
+    const changePercent = (Math.random() * 4 - 2).toFixed(1);
+    const isPositive = parseFloat(changePercent) > 0;
+    
+    row.innerHTML = `
+      <td class="company-cell">${stock.name}</td>
+      <td><span class="ticker-badge">${stock.symbol}</span></td>
+      <td>${formatNumber(stock.shortInterestShares)}</td>
+      <td>${stock.shortInterestPercent}%</td>
+      <td>${stock.daysToCover}</td>
+      <td>
+        <span class="trend-indicator ${isPositive ? 'positive' : 'negative'}">
+          ${isPositive ? '▲' : '▼'} ${Math.abs(changePercent)}%
+        </span>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// Render Activity Cards
+function renderActivityCards() {
+  const container = document.getElementById('activityCards');
+  container.innerHTML = '';
+  
+  institutionalActivity.forEach(activity => {
+    const card = document.createElement('div');
+    card.className = `activity-card ${activity.highlight === 'danger' ? 'highlight' : activity.highlight === 'purple' ? 'highlight-purple' : ''}`;
+    
+    card.innerHTML = `
+      <div class="activity-card-header">
+        <div class="institution-name">${activity.institution}</div>
+        <div class="activity-date">${activity.date}</div>
+      </div>
+      <div class="activity-action">${activity.action}</div>
+      <div class="activity-details">
+        <strong>Target:</strong> ${activity.target}<br>
+        ${activity.reason ? `<strong>Reason:</strong> ${activity.reason}<br>` : ''}
+        ${activity.details ? `<strong>Size:</strong> ${activity.details}<br>` : ''}
+        <strong>Status:</strong> ${activity.status}
+      </div>
+      <div class="activity-method">${activity.method}</div>
+    `;
+    
+    container.appendChild(card);
+  });
+}
+
+// Render Bar Chart
+function renderBarChart() {
+  const container = document.getElementById('shortInterestChart');
+  container.innerHTML = '';
+  
+  const maxPercent = Math.max(...stockData.map(s => s.shortInterestPercent));
+  
+  stockData.forEach(stock => {
+    const item = document.createElement('div');
+    item.className = 'bar-chart-item';
+    
+    const width = (stock.shortInterestPercent / maxPercent) * 100;
+    
+    item.innerHTML = `
+      <div class="bar-label">${stock.symbol}</div>
+      <div class="bar-container">
+        <div class="bar-fill" style="width: ${width}%">
+          <span class="bar-value">${stock.shortInterestPercent}%</span>
+        </div>
+      </div>
+    `;
+    
+    container.appendChild(item);
+  });
+}
+
+// Render Ticker Grid
+function renderTickerGrid() {
+  const grid = document.getElementById('tickerGrid');
+  grid.innerHTML = '';
+  
+  stockData.forEach(stock => {
+    const card = document.createElement('div');
+    card.className = 'ticker-card';
+    
+    const isPositive = stock.changePercent > 0;
+    
+    card.innerHTML = `
+      <div class="ticker-icon" style="background: ${stock.color}">
+        ${stock.symbol.substring(0, 2)}
+      </div>
+      <div class="ticker-symbol">${stock.symbol}</div>
+      <div class="ticker-name">${stock.name.split(' ')[0]}</div>
+      <div class="ticker-price">$${stock.price.toFixed(2)}</div>
+      <div class="ticker-change ${isPositive ? 'positive' : 'negative'}">
+        ${isPositive ? '▲' : '▼'} ${Math.abs(stock.changePercent).toFixed(2)}%
+      </div>
+      <div class="ticker-volume">Vol: ${formatVolume(stock.volume)}</div>
+      <canvas class="ticker-sparkline" data-symbol="${stock.symbol}"></canvas>
+    `;
+    
+    grid.appendChild(card);
+  });
+  
+  // Draw sparklines
+  stockData.forEach(stock => {
+    drawSparkline(stock.symbol);
+  });
+}
+
+// Draw Sparkline
+function drawSparkline(symbol) {
+  const canvas = document.querySelector(`canvas[data-symbol="${symbol}"]`);
+  if (!canvas) return;
+  
+  const ctx = canvas.getContext('2d');
+  const width = canvas.offsetWidth;
+  const height = canvas.offsetHeight;
+  canvas.width = width;
+  canvas.height = height;
+  
+  // Generate random data points
+  const points = 20;
+  const data = [];
+  let value = 100;
+  for (let i = 0; i < points; i++) {
+    value += (Math.random() - 0.5) * 10;
+    data.push(Math.max(80, Math.min(120, value)));
+  }
+  
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  
+  // Draw line
+  ctx.beginPath();
+  ctx.strokeStyle = data[data.length - 1] > data[0] ? '#10b981' : '#ef4444';
+  ctx.lineWidth = 2;
+  
+  data.forEach((value, i) => {
+    const x = (i / (points - 1)) * width;
+    const y = height - ((value - min) / range) * height;
+    
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  });
+  
+  ctx.stroke();
+}
+
+// Render News Feed
+function renderNewsFeed(filter = 'all') {
+  const feed = document.getElementById('newsFeed');
+  feed.innerHTML = '';
+  
+  const filteredNews = filter === 'all' 
+    ? newsItems 
+    : newsItems.filter(item => item.tags.includes(filter));
+  
+  filteredNews.forEach(item => {
+    const newsItem = document.createElement('div');
+    newsItem.className = 'news-item';
+    
+    newsItem.innerHTML = `
+      <a href="#" class="news-headline">${item.headline}</a>
+      <div class="news-meta">
+        <span class="news-source">${item.source}</span>
+        <span class="news-time">${item.time}</span>
+      </div>
+      <div class="news-tags">
+        ${item.tags.map(tag => `<span class="news-tag">${tag}</span>`).join('')}
+      </div>
+    `;
+    
+    feed.appendChild(newsItem);
+  });
+}
+
+// Setup Event Listeners
+function setupEventListeners() {
+  // Refresh button
+  document.getElementById('refreshBtn').addEventListener('click', () => {
+    const btn = document.getElementById('refreshBtn');
+    btn.classList.add('spinning');
+    
+    setTimeout(() => {
+      btn.classList.remove('spinning');
+      updateAllData();
+    }, 1000);
+  });
+  
+  // Close alert
+  document.getElementById('closeAlert').addEventListener('click', () => {
+    document.getElementById('alertBanner').style.display = 'none';
+  });
+  
+  // Collapse buttons
+  document.querySelectorAll('.collapse-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const target = e.currentTarget.dataset.target;
+      const content = document.getElementById(target);
+      content.classList.toggle('collapsed');
+      e.currentTarget.classList.toggle('collapsed');
+    });
+  });
+  
+  // Filter buttons - Short Interest
+  document.querySelectorAll('.panel-short-interest .filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.panel-short-interest .filter-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      // Filter logic would go here
+    });
+  });
+  
+  // Filter buttons - News
+  document.querySelectorAll('.news-filters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.news-filters .filter-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      const filter = e.target.dataset.filter;
+      renderNewsFeed(filter);
+    });
+  });
+  
+  // Sortable table headers
+  document.querySelectorAll('.sortable').forEach(header => {
+    header.addEventListener('click', (e) => {
+      const column = e.currentTarget.dataset.sort;
+      sortTable(column);
+    });
+  });
+  
+  // Auto-refresh toggle
+  document.getElementById('autoRefreshToggle').addEventListener('change', (e) => {
+    if (e.target.checked) {
+      startTickerUpdates();
+    } else {
+      stopTickerUpdates();
+    }
+  });
+}
+
+// Sort Table
+function sortTable(column) {
+  const ascending = currentSort.column === column ? !currentSort.ascending : true;
+  currentSort = { column, ascending };
+  
+  // Remove all sorted classes
+  document.querySelectorAll('.sortable').forEach(th => {
+    th.classList.remove('sorted', 'desc');
+  });
+  
+  // Add sorted class to current column
+  const header = document.querySelector(`[data-sort="${column}"]`);
+  header.classList.add('sorted');
+  if (!ascending) header.classList.add('desc');
+  
+  // Sort logic would go here
+  // For now, just visual feedback
+}
+
+// Start Ticker Updates
+function startTickerUpdates() {
+  if (tickerUpdateInterval) clearInterval(tickerUpdateInterval);
+  
+  tickerUpdateInterval = setInterval(() => {
+    updateTickerPrices();
+    updateLastUpdatedTime();
+  }, 3000);
+}
+
+// Stop Ticker Updates
+function stopTickerUpdates() {
+  if (tickerUpdateInterval) {
+    clearInterval(tickerUpdateInterval);
+    tickerUpdateInterval = null;
+  }
+}
+
+// Update Ticker Prices
+function updateTickerPrices() {
+  stockData.forEach(stock => {
+    // Simulate small price changes
+    const change = (Math.random() - 0.5) * 2;
+    stock.price = Math.max(0, stock.price + change);
+    stock.changePercent += (Math.random() - 0.5) * 0.2;
+  });
+  
+  renderTickerGrid();
+}
+
+// Update Last Updated Time
+function updateLastUpdatedTime() {
+  const now = Date.now();
+  const seconds = Math.floor((now - lastUpdateTime) / 1000);
+  document.getElementById('tickerLastUpdated').textContent = `Updated ${seconds}s ago`;
+  lastUpdateTime = now;
+}
+
+// Update All Data
+function updateAllData() {
+  renderShortInterestTable();
+  renderBarChart();
+  updateTickerPrices();
+}
+
+// Format Number
+function formatNumber(num) {
+  if (num >= 1000000000) {
+    return (num / 1000000000).toFixed(1) + 'B';
+  } else if (num >= 1000000) {
+    return (num / 1000000).toFixed(1) + 'M';
+  } else if (num >= 1000) {
+    return (num / 1000).toFixed(1) + 'K';
+  }
+  return num.toString();
+}
+
+// Format Volume
+function formatVolume(num) {
+  return formatNumber(num);
+}
+
+// Initialize on load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

@@ -1,0 +1,11 @@
+-  Add multi-timeframe analysis: Let users view short interest trends over 1 week, 1 month, or custom ranges for deeper insights.
+-  Implement richer visualizations/charts: Sparkline graphs, interactive time series, and heatmaps can make trends and spikes stand out.
+-  Enable company drill-downs: Click a ticker for a detailed modal showing historical short interest, news, and institutional holder breakdowns.
+-  Highlight most volatile tickers: Showcase companies with the largest day-to-day short interest/swings; flag “AI bubble” watchlist stocks.
+-  Integrate watchlist/alerts: Let users set custom alerts for new spikes or news on specific companies/tickers via email, app, or browser notifications.
+-  Enhance “Notable Institutional Activity”: Visualize fund exposure (pie/bar charts), enable filtering by fund, and show links to original filings.
+-  Improve AI market news aggregation: Allow filtering/sorting by company, keyword, news source, and display news sentiment indicators.
+-  Add API/export options: Download data (CSV, JSON) or connect via API for portfolio integration and external analysis.
+-  Display more context for signals: Tooltips or side panels explaining why a spike/drop matters, linking to relevant news or macro trends.
+-  Accessibility & performance: Improve mobile experience, dark mode support, keyboard navigation, and optimize page refresh efficiency.
+-  Security and reliability: Clearly show data sources (e.g., FINRA, exchanges), last update time, and redundancy plans for continued data delivery.
