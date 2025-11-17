@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time AI sector short interest tracking dashboard with institutional activity monitoring">
     <title>AI Sector Short Interest Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body role="application" aria-label="AI Sector Short Interest Dashboard">
     <!-- Header -->
     <header class="dashboard-header">
         <div class="header-left">
@@ -113,9 +114,21 @@
                             <tr>
                                 <th class="sortable" data-sort="company">Company <span class="sort-indicator"></span></th>
                                 <th class="sortable" data-sort="ticker">Ticker <span class="sort-indicator"></span></th>
-                                <th class="sortable" data-sort="shares">Short Interest <span class="sort-indicator"></span></th>
-                                <th class="sortable" data-sort="percent">% of Float <span class="sort-indicator"></span></th>
-                                <th class="sortable" data-sort="days">Days to Cover <span class="sort-indicator"></span></th>
+                                <th class="sortable with-tooltip" data-sort="shares">
+                                    Short Interest
+                                    <span class="tooltip-icon" data-tooltip="Total number of shares currently sold short">ⓘ</span>
+                                    <span class="sort-indicator"></span>
+                                </th>
+                                <th class="sortable with-tooltip" data-sort="percent">
+                                    % of Float
+                                    <span class="tooltip-icon" data-tooltip="Percentage of available shares that are sold short. Higher % may indicate bearish sentiment">ⓘ</span>
+                                    <span class="sort-indicator"></span>
+                                </th>
+                                <th class="sortable with-tooltip" data-sort="days">
+                                    Days to Cover
+                                    <span class="tooltip-icon" data-tooltip="Estimated days needed for short sellers to buy back all shorted shares based on average volume">ⓘ</span>
+                                    <span class="sort-indicator"></span>
+                                </th>
                                 <th class="sortable" data-sort="change">Change <span class="sort-indicator"></span></th>
                             </tr>
                         </thead>
