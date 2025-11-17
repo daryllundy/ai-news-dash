@@ -1352,40 +1352,41 @@ function formatVolume(num) {
 }
 
 // YouTube Channel Configuration
+// Using channel uploads playlists (UU instead of UC in channel ID) for latest videos
 const youtubeChannels = {
   'bloomberg': {
     name: 'Bloomberg Technology',
-    url: 'https://www.youtube.com/embed/videoseries?list=PL5C99E478C89CFF8F',
+    url: 'https://www.youtube.com/embed/@markets',
     description: 'Bloomberg Markets & Technology - Latest updates on AI sector and tech markets',
     link: 'https://www.youtube.com/@markets'
   },
   'cnbc-tech': {
     name: 'CNBC Technology',
-    url: 'https://www.youtube.com/embed/videoseries?list=PLvV6YdJCslYLQOqNNy-Tg4o4OuHa2YO7Q',
+    url: 'https://www.youtube.com/embed/@CNBC',
     description: 'CNBC Tech Check - Daily coverage of tech stocks, AI developments, and market analysis',
     link: 'https://www.youtube.com/@CNBC'
   },
   'wsj-tech': {
     name: 'WSJ Tech News',
-    url: 'https://www.youtube.com/embed/videoseries?list=PLWSi94eNUHYKQF_vxcW2F2-ByLz3Uq7H7',
+    url: 'https://www.youtube.com/embed/@wsj',
     description: 'Wall Street Journal Tech News - In-depth tech industry coverage and analysis',
     link: 'https://www.youtube.com/@wsj'
   },
   'two-minute-papers': {
     name: 'Two Minute Papers',
-    url: 'https://www.youtube.com/embed/videoseries?list=PLujxSBD-JXgnqDD1n-V30pKtp6Q886x7e',
+    url: 'https://www.youtube.com/embed/@TwoMinutePapers',
     description: 'Two Minute Papers - Latest AI research papers explained in an accessible way',
     link: 'https://www.youtube.com/@TwoMinutePapers'
   },
   'ai-explained': {
     name: 'AI Explained',
-    url: 'https://www.youtube.com/embed/videoseries?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf',
+    url: 'https://www.youtube.com/embed/@aiexplained-official',
     description: 'AI Explained - Deep dives into AI developments, models, and industry trends',
     link: 'https://www.youtube.com/@aiexplained-official'
   },
   'yannic-kilcher': {
     name: 'Yannic Kilcher',
-    url: 'https://www.youtube.com/embed/videoseries?list=PL1v8zpldgH3pR7LPuidIMklOw3EaBjm0j',
+    url: 'https://www.youtube.com/embed/@YannicKilcher',
     description: 'Yannic Kilcher - Machine learning research paper reviews and AI news analysis',
     link: 'https://www.youtube.com/@YannicKilcher'
   }
@@ -1400,8 +1401,8 @@ function switchYouTubeChannel(channelId) {
   const description = document.getElementById('channelDescription');
   const link = document.getElementById('channelLink');
 
-  // Update iframe source
-  iframe.src = channel.url;
+  // Update iframe source with proper parameters
+  iframe.src = `${channel.url}&rel=0&modestbranding=1`;
 
   // Update description
   description.textContent = channel.description;

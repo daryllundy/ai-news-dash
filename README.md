@@ -116,6 +116,41 @@ Currently monitoring 6 major AI sector stocks:
 
 That's it! No build process, no dependencies, no configuration needed.
 
+### Docker Deployment
+
+For containerized deployment:
+
+1. **Using Docker Compose (Recommended)**
+   ```bash
+   # Build and start the container
+   docker-compose up -d
+
+   # View at http://localhost:8080
+   ```
+
+2. **Using Docker directly**
+   ```bash
+   # Build the image
+   docker build -t ai-news-dash .
+
+   # Run the container
+   docker run -d -p 8080:80 --name ai-dashboard ai-news-dash
+
+   # View at http://localhost:8080
+   ```
+
+3. **Stop and remove**
+   ```bash
+   # Docker Compose
+   docker-compose down
+
+   # Docker
+   docker stop ai-dashboard
+   docker rm ai-dashboard
+   ```
+
+The Docker setup uses nginx:alpine for a minimal footprint (~20MB total image size).
+
 ## 📁 Project Structure
 
 ```
@@ -123,6 +158,9 @@ ai-news-dash/
 ├── index.html          # Main HTML structure
 ├── app.js             # Application logic (1,300+ lines)
 ├── style.css          # Design system + dashboard styles (2,400+ lines)
+├── Dockerfile         # Docker configuration
+├── docker-compose.yml # Docker Compose setup
+├── .dockerignore      # Docker ignore patterns
 ├── CLAUDE.md          # Development guide for Claude Code
 ├── SUGGESTIONS.md     # Original feature requirements
 └── README.md          # This file

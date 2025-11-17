@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News Dashboard - Test Suite</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 { color: #333; }
+        .test-results {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test {
+            padding: 10px;
+            margin: 5px 0;
+            border-left: 4px solid #ccc;
+            background: #f9f9f9;
+        }
+        .test.pass {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+        .test.fail {
+            border-left-color: #f44336;
+            background: #fef1f0;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .summary.all-pass { background: #e8f5e9; color: #2e7d32; }
+        .summary.has-fail { background: #ffebee; color: #c62828; }
+    </style>
+</head>
+<body>
+    <h1>AI News Dashboard - Test Suite</h1>
+    <div class="test-results" id="results"></div>
+
+    <script src="app.js"></script>
+    <script>
+        // Simple test framework
+        const tests = [];
+        let passCount = 0;
+        let failCount = 0;
+
+        function test(name, fn) {
+            try {
+                fn();
+                tests.push({ name, status: 'pass', error: null });
+                passCount++;
+            } catch (error) {
+                tests.push({ name, status: 'fail', error: error.message });
+                failCount++;
+            }
+        }
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message || 'Assertion failed');
+            }
+        }
+
+        function assertEquals(actual, expected, message) {
+            if (actual !== expected) {
+                throw new Error(message || `Expected ${expected}, got ${actual}`);
+            }
+        }
+
+        function assertDefined(value, message) {
+            if (value === undefined || value === null) {
+                throw new Error(message || 'Value is undefined or null');
+            }
+        }
+
+        // Run tests
+        console.log('Running tests...');
+
+        // Test 1: Check stockData exists and has correct structure
+        test('stockData array exists and has items', () => {
+            assertDefined(stockData, 'stockData should be defined');
+            assert(Array.isArray(stockData), 'stockData should be an array');
+            assert(stockData.length > 0, 'stockData should have at least one stock');
+        });
+
+        // Test 2: Check stock data structure
+        test('Stock data has required properties', () => {
+            const stock = stockData[0];
+            assertDefined(stock.symbol, 'Stock should have symbol');
+            assertDefined(stock.name, 'Stock should have name');
+            assertDefined(stock.price, 'Stock should have price');
+            assertDefined(stock.shortInterestShares, 'Stock should have shortInterestShares');
+            assertDefined(stock.shortInterestPercent, 'Stock should have shortInterestPercent');
+        });
+
+        // Test 3: Check all 6 stocks are present
+        test('All 6 AI stocks are tracked', () => {
+            assertEquals(stockData.length, 6, 'Should have exactly 6 stocks');
+            const symbols = stockData.map(s => s.symbol);
+            assert(symbols.includes('NVDA'), 'Should include NVDA');
+            assert(symbols.includes('MSFT'), 'Should include MSFT');
+            assert(symbols.includes('GOOGL'), 'Should include GOOGL');
+            assert(symbols.includes('META'), 'Should include META');
+            assert(symbols.includes('AMD'), 'Should include AMD');
+            assert(symbols.includes('PLTR'), 'Should include PLTR');
+        });
+
+        // Test 4: Check institutional activity data
+        test('Institutional activity data exists', () => {
+            assertDefined(institutionalActivity, 'institutionalActivity should be defined');
+            assert(Array.isArray(institutionalActivity), 'institutionalActivity should be an array');
+            assert(institutionalActivity.length > 0, 'Should have institutional activity items');
+        });
+
+        // Test 5: Check news items
+        test('News items exist and have structure', () => {
+            assertDefined(newsItems, 'newsItems should be defined');
+            assert(Array.isArray(newsItems), 'newsItems should be an array');
+            assert(newsItems.length > 0, 'Should have news items');
+            const news = newsItems[0];
+            assertDefined(news.title, 'News should have title');
+            assertDefined(news.source, 'News should have source');
+            assertDefined(news.time, 'News should have time');
+        });
+
+        // Test 6: Check utility functions exist
+        test('Utility functions are defined', () => {
+            assertDefined(formatNumber, 'formatNumber should be defined');
+            assertDefined(formatPrice, 'formatPrice should be defined');
+            assertDefined(formatPercent, 'formatPercent should be defined');
+            assert(typeof formatNumber === 'function', 'formatNumber should be a function');
+            assert(typeof formatPrice === 'function', 'formatPrice should be a function');
+            assert(typeof formatPercent === 'function', 'formatPercent should be a function');
+        });
+
+        // Test 7: Check formatNumber function works correctly
+        test('formatNumber formats numbers correctly', () => {
+            assertEquals(formatNumber(1234567), '1,234,567', 'Should format with commas');
+            assertEquals(formatNumber(1000000), '1,000,000', 'Should format millions');
+        });
+
+        // Test 8: Check formatPrice function works correctly
+        test('formatPrice formats prices correctly', () => {
+            const result = formatPrice(123.45);
+            assert(result.includes('123.45'), 'Should include price value');
+            assert(result.startsWith('$'), 'Should start with dollar sign');
+        });
+
+        // Test 9: Check formatPercent function works correctly
+        test('formatPercent formats percentages correctly', () => {
+            const result = formatPercent(5.67);
+            assert(result.includes('5.67'), 'Should include percentage value');
+            assert(result.includes('%'), 'Should include percent sign');
+        });
+
+        // Test 10: Check YouTube channel configuration
+        test('YouTube channels are configured', () => {
+            assertDefined(youtubeChannels, 'youtubeChannels should be defined');
+            assertDefined(youtubeChannels['bloomberg'], 'Bloomberg channel should exist');
+            assertDefined(youtubeChannels['cnbc-tech'], 'CNBC channel should exist');
+            assertDefined(youtubeChannels['wsj-tech'], 'WSJ channel should exist');
+            assert(youtubeChannels['bloomberg'].url.includes('youtube.com'), 'Should have YouTube URL');
+        });
+
+        // Test 11: Check render functions exist
+        test('Render functions are defined', () => {
+            assertDefined(renderShortInterestTable, 'renderShortInterestTable should be defined');
+            assertDefined(renderTickerGrid, 'renderTickerGrid should be defined');
+            assertDefined(renderNewsFeed, 'renderNewsFeed should be defined');
+            assertDefined(renderActivityCards, 'renderActivityCards should be defined');
+            assertDefined(renderBarChart, 'renderBarChart should be defined');
+        });
+
+        // Test 12: Check stock prices are valid numbers
+        test('Stock prices are valid numbers', () => {
+            stockData.forEach(stock => {
+                assert(typeof stock.price === 'number', `${stock.symbol} price should be a number`);
+                assert(stock.price > 0, `${stock.symbol} price should be positive`);
+            });
+        });
+
+        // Test 13: Check short interest percentages are valid
+        test('Short interest percentages are valid', () => {
+            stockData.forEach(stock => {
+                assert(typeof stock.shortInterestPercent === 'number', `${stock.symbol} SI% should be a number`);
+                assert(stock.shortInterestPercent >= 0 && stock.shortInterestPercent <= 100,
+                    `${stock.symbol} SI% should be between 0 and 100`);
+            });
+        });
+
+        // Test 14: Check historical data exists for charts
+        test('Stocks have historical data for charts', () => {
+            stockData.forEach(stock => {
+                assertDefined(stock.history, `${stock.symbol} should have history`);
+                assert(Array.isArray(stock.history), `${stock.symbol} history should be an array`);
+                assert(stock.history.length > 0, `${stock.symbol} should have historical data points`);
+            });
+        });
+
+        // Test 15: Check news items have sentiment
+        test('News items have sentiment indicators', () => {
+            newsItems.forEach((news, index) => {
+                assertDefined(news.sentiment, `News item ${index} should have sentiment`);
+                assert(['positive', 'negative', 'neutral'].includes(news.sentiment),
+                    `News item ${index} sentiment should be valid`);
+            });
+        });
+
+        // Display results
+        function displayResults() {
+            const resultsDiv = document.getElementById('results');
+            let html = '';
+
+            tests.forEach(test => {
+                const statusClass = test.status === 'pass' ? 'pass' : 'fail';
+                const icon = test.status === 'pass' ? '✓' : '✗';
+                const errorMsg = test.error ? `<br><small>Error: ${test.error}</small>` : '';
+                html += `<div class="test ${statusClass}">${icon} ${test.name}${errorMsg}</div>`;
+            });
+
+            const summaryClass = failCount === 0 ? 'all-pass' : 'has-fail';
+            const summaryText = failCount === 0
+                ? `✓ All tests passed! (${passCount}/${passCount})`
+                : `✗ ${failCount} test(s) failed (${passCount}/${passCount + failCount} passed)`;
+
+            html += `<div class="summary ${summaryClass}">${summaryText}</div>`;
+            resultsDiv.innerHTML = html;
+
+            // Log to console
+            console.log(`Tests completed: ${passCount} passed, ${failCount} failed`);
+
+            // Return exit code for CLI testing
+            window.testsPassed = failCount === 0;
+        }
+
+        // Run after page load
+        window.addEventListener('load', () => {
+            setTimeout(displayResults, 100);
+        });
+    </script>
+</body>
+</html>
