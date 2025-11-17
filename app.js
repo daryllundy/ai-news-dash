@@ -255,7 +255,7 @@ let previousStockData = {};
 function init() {
   updateDateTime();
   setInterval(updateDateTime, 1000);
-  
+
   renderShortInterestTable();
   renderActivityCards();
   renderBarChart();
@@ -264,8 +264,9 @@ function init() {
   renderVolatileStocksList();
   renderTickerGrid();
   renderNewsFeed();
-  
+
   setupEventListeners();
+  initYouTubeChannelSelector();
   startTickerUpdates();
 
   // Initialize previous stock data
@@ -1348,6 +1349,76 @@ function formatNumber(num) {
 // Format Volume
 function formatVolume(num) {
   return formatNumber(num);
+}
+
+// YouTube Channel Configuration
+const youtubeChannels = {
+  'bloomberg': {
+    name: 'Bloomberg Technology',
+    url: 'https://www.youtube.com/embed/videoseries?list=PL5C99E478C89CFF8F',
+    description: 'Bloomberg Markets & Technology - Latest updates on AI sector and tech markets',
+    link: 'https://www.youtube.com/@markets'
+  },
+  'cnbc-tech': {
+    name: 'CNBC Technology',
+    url: 'https://www.youtube.com/embed/videoseries?list=PLvV6YdJCslYLQOqNNy-Tg4o4OuHa2YO7Q',
+    description: 'CNBC Tech Check - Daily coverage of tech stocks, AI developments, and market analysis',
+    link: 'https://www.youtube.com/@CNBC'
+  },
+  'wsj-tech': {
+    name: 'WSJ Tech News',
+    url: 'https://www.youtube.com/embed/videoseries?list=PLWSi94eNUHYKQF_vxcW2F2-ByLz3Uq7H7',
+    description: 'Wall Street Journal Tech News - In-depth tech industry coverage and analysis',
+    link: 'https://www.youtube.com/@wsj'
+  },
+  'two-minute-papers': {
+    name: 'Two Minute Papers',
+    url: 'https://www.youtube.com/embed/videoseries?list=PLujxSBD-JXgnqDD1n-V30pKtp6Q886x7e',
+    description: 'Two Minute Papers - Latest AI research papers explained in an accessible way',
+    link: 'https://www.youtube.com/@TwoMinutePapers'
+  },
+  'ai-explained': {
+    name: 'AI Explained',
+    url: 'https://www.youtube.com/embed/videoseries?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf',
+    description: 'AI Explained - Deep dives into AI developments, models, and industry trends',
+    link: 'https://www.youtube.com/@aiexplained-official'
+  },
+  'yannic-kilcher': {
+    name: 'Yannic Kilcher',
+    url: 'https://www.youtube.com/embed/videoseries?list=PL1v8zpldgH3pR7LPuidIMklOw3EaBjm0j',
+    description: 'Yannic Kilcher - Machine learning research paper reviews and AI news analysis',
+    link: 'https://www.youtube.com/@YannicKilcher'
+  }
+};
+
+// Switch YouTube Channel
+function switchYouTubeChannel(channelId) {
+  const channel = youtubeChannels[channelId];
+  if (!channel) return;
+
+  const iframe = document.getElementById('videoIframe');
+  const description = document.getElementById('channelDescription');
+  const link = document.getElementById('channelLink');
+
+  // Update iframe source
+  iframe.src = channel.url;
+
+  // Update description
+  description.textContent = channel.description;
+
+  // Update YouTube link
+  link.href = channel.link;
+}
+
+// Initialize YouTube Channel Selector
+function initYouTubeChannelSelector() {
+  const channelSelect = document.getElementById('channelSelect');
+
+  if (channelSelect) {
+    channelSelect.addEventListener('change', (e) => {
+      switchYouTubeChannel(e.target.value);
+    });
+  }
 }
 
 // Initialize on load
