@@ -246,6 +246,8 @@ function init() {
   renderShortInterestTable();
   renderActivityCards();
   renderBarChart();
+  renderTimeSeriesChart();
+  renderVolatilityHeatmap();
   renderTickerGrid();
   renderNewsFeed();
   
@@ -385,6 +387,146 @@ function renderBarChart() {
     `;
     
     container.appendChild(item);
+  });
+}
+
+// Render Time Series Chart
+function renderTimeSeriesChart() {
+  const canvas = document.getElementById('timeSeriesChart');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const width = canvas.offsetWidth;
+  const height = 300;
+  canvas.width = width;
+  canvas.height = height;
+
+  // Clear canvas
+  ctx.clearRect(0, 0, width, height);
+
+  // Get all unique dates from all stocks
+  const allDates = new Set();
+  stockData.forEach(stock => {
+    const history = getFilteredHistory(stock);
+    history.forEach(h => allDates.add(h.date));
+  });
+
+  const sortedDates = Array.from(allDates).sort();
+  if (sortedDates.length === 0) return;
+
+  // Chart dimensions
+  const padding = 40;
+  const chartWidth = width - 2 * padding;
+  const chartHeight = height - 2 * padding;
+
+  // Find max value for scaling
+  let maxValue = 0;
+  stockData.forEach(stock => {
+    const history = getFilteredHistory(stock);
+    history.forEach(h => {
+      if (h.shortInterestPercent > maxValue) maxValue = h.shortInterestPercent;
+    });
+  });
+
+  // Draw grid lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = padding + (chartHeight * i) / 5;
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(width - padding, y);
+    ctx.stroke();
+  }
+
+  // Draw axes labels
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '11px sans-serif';
+  for (let i = 0; i <= 5; i++) {
+    const value = (maxValue * (5 - i)) / 5;
+    const y = padding + (chartHeight * i) / 5;
+    ctx.fillText(value.toFixed(1) + '%', 5, y + 4);
+  }
+
+  // Draw lines for each stock
+  stockData.forEach((stock, index) => {
+    const history = getFilteredHistory(stock);
+    if (history.length === 0) return;
+
+    ctx.strokeStyle = stock.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+
+    history.forEach((point, i) => {
+      const x = padding + (chartWidth * i) / (sortedDates.length - 1 || 1);
+      const y = height - padding - (chartHeight * point.shortInterestPercent) / maxValue;
+
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    });
+
+    ctx.stroke();
+
+    // Draw legend
+    const legendY = height - padding + 20 + (index * 15);
+    ctx.fillStyle = stock.color;
+    ctx.fillRect(padding, legendY, 10, 10);
+    ctx.fillStyle = '#e4e6eb';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(stock.symbol, padding + 15, legendY + 9);
+  });
+}
+
+// Render Volatility Heatmap
+function renderVolatilityHeatmap() {
+  const container = document.getElementById('volatilityHeatmap');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  // Calculate volatility for each stock
+  const volatilityData = stockData.map(stock => {
+    const history = getFilteredHistory(stock);
+    if (history.length < 2) return { ...stock, volatility: 0 };
+
+    // Calculate standard deviation of changes
+    const changes = [];
+    for (let i = 1; i < history.length; i++) {
+      const change = ((history[i].shortInterestPercent - history[i - 1].shortInterestPercent) /
+                     history[i - 1].shortInterestPercent) * 100;
+      changes.push(change);
+    }
+
+    const mean = changes.reduce((a, b) => a + b, 0) / changes.length;
+    const variance = changes.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / changes.length;
+    const volatility = Math.sqrt(variance);
+
+    return { ...stock, volatility };
+  });
+
+  const maxVolatility = Math.max(...volatilityData.map(d => d.volatility));
+
+  // Create heatmap cells
+  volatilityData.forEach(stock => {
+    const cell = document.createElement('div');
+    cell.className = 'heatmap-cell';
+
+    const intensity = stock.volatility / maxVolatility;
+    const red = Math.floor(239 * intensity + 59 * (1 - intensity));
+    const green = Math.floor(68 * intensity + 130 * (1 - intensity));
+    const blue = Math.floor(68 * intensity + 246 * (1 - intensity));
+
+    cell.style.background = `rgb(${red}, ${green}, ${blue})`;
+    cell.innerHTML = `
+      <div class="heatmap-symbol">${stock.symbol}</div>
+      <div class="heatmap-value">${stock.volatility.toFixed(2)}%</div>
+      <div class="heatmap-label">volatility</div>
+    `;
+
+    container.appendChild(cell);
   });
 }
 
@@ -572,6 +714,8 @@ function setupEventListeners() {
         customDateRange.style.display = 'none';
         renderShortInterestTable();
         renderBarChart();
+        renderTimeSeriesChart();
+        renderVolatilityHeatmap();
       }
     });
   });
@@ -586,6 +730,8 @@ function setupEventListeners() {
       customEndDate = new Date(endDate);
       renderShortInterestTable();
       renderBarChart();
+      renderTimeSeriesChart();
+      renderVolatilityHeatmap();
     }
   });
 }
@@ -651,6 +797,8 @@ function updateLastUpdatedTime() {
 function updateAllData() {
   renderShortInterestTable();
   renderBarChart();
+  renderTimeSeriesChart();
+  renderVolatilityHeatmap();
   updateTickerPrices();
 }
 
