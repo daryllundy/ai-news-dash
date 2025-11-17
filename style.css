@@ -1725,6 +1725,32 @@ input:checked + .toggle-slider:before {
   gap: 0.5rem;
 }
 
+.news-sentiment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.sentiment-positive {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success);
+}
+
+.sentiment-negative {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+}
+
+.sentiment-neutral {
+  background: rgba(98, 108, 113, 0.15);
+  color: var(--text-muted);
+}
+
 .news-tag {
   background: rgba(59, 130, 246, 0.15);
   color: var(--accent-blue);
@@ -1732,6 +1758,72 @@ input:checked + .toggle-slider:before {
   border-radius: 4px;
   font-size: 0.7rem;
   font-weight: 500;
+}
+
+/* Export Menu */
+.export-menu {
+  position: relative;
+}
+
+.export-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+  min-width: 150px;
+}
+
+.export-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.875rem;
+}
+
+.export-dropdown button:hover {
+  background: var(--bg-card);
+}
+
+.export-dropdown button:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.export-dropdown button:last-child {
+  border-radius: 0 0 8px 8px;
+}
+
+/* Data Attribution */
+.data-attribution {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  padding: 0.75rem 2rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.data-source-label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.update-time {
+  margin-left: auto;
+  font-style: italic;
 }
 
 /* Video Section */

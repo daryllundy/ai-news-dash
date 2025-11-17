@@ -187,49 +187,57 @@ const newsItems = [
     headline: 'Deutsche Bank Explores Hedging Strategies as AI Data Center Investments Surge',
     source: 'Financial Times',
     time: '2 hours ago',
-    tags: ['Short Selling', 'Hedge Funds', 'AI']
+    tags: ['Short Selling', 'Hedge Funds', 'AI'],
+    sentiment: 'neutral'
   },
   {
     headline: "Michael Burry's Scion Fund Takes Massive Short Position Against Nvidia",
     source: 'Bloomberg',
     time: '5 hours ago',
-    tags: ['Short Selling', 'AI Companies', 'NVDA']
+    tags: ['Short Selling', 'AI Companies', 'NVDA'],
+    sentiment: 'negative'
   },
   {
     headline: 'Short Interest in Palantir Reaches Multi-Year High Amid Valuation Concerns',
     source: 'MarketWatch',
     time: '8 hours ago',
-    tags: ['Short Selling', 'AI Companies', 'PLTR']
+    tags: ['Short Selling', 'AI Companies', 'PLTR'],
+    sentiment: 'negative'
   },
   {
     headline: 'AI Bubble Warnings Intensify as Tech Sector Concentration Hits Record Levels',
     source: 'CNBC',
     time: '1 day ago',
-    tags: ['Markets', 'AI', 'Regulatory']
+    tags: ['Markets', 'AI', 'Regulatory'],
+    sentiment: 'negative'
   },
   {
     headline: 'Institutional Investors Split on AI Sector Outlook for 2025',
     source: 'Wall Street Journal',
     time: '1 day ago',
-    tags: ['Hedge Funds', 'AI Companies']
+    tags: ['Hedge Funds', 'AI Companies'],
+    sentiment: 'neutral'
   },
   {
     headline: 'Short Sellers Target AI Infrastructure Plays Amid Pricing Pressure',
     source: 'Reuters',
     time: '2 days ago',
-    tags: ['Short Selling', 'Markets']
+    tags: ['Short Selling', 'Markets'],
+    sentiment: 'negative'
   },
   {
     headline: 'Nvidia Reports Strong Quarter But Short Interest Climbs to 238M Shares',
     source: 'Seeking Alpha',
     time: '2 days ago',
-    tags: ['NVDA', 'AI Companies']
+    tags: ['NVDA', 'AI Companies'],
+    sentiment: 'positive'
   },
   {
     headline: 'SEC Increases Scrutiny of Synthetic Risk Transfer Products in Banking Sector',
     source: 'Financial Times',
     time: '3 days ago',
-    tags: ['Regulatory', 'Hedge Funds']
+    tags: ['Regulatory', 'Hedge Funds'],
+    sentiment: 'neutral'
   }
 ];
 
@@ -692,28 +700,76 @@ function drawSparkline(symbol) {
 function renderNewsFeed(filter = 'all') {
   const feed = document.getElementById('newsFeed');
   feed.innerHTML = '';
-  
-  const filteredNews = filter === 'all' 
-    ? newsItems 
+
+  const filteredNews = filter === 'all'
+    ? newsItems
     : newsItems.filter(item => item.tags.includes(filter));
-  
+
   filteredNews.forEach(item => {
     const newsItem = document.createElement('div');
     newsItem.className = 'news-item';
-    
+
+    const sentimentEmoji = {
+      'positive': '📈',
+      'negative': '📉',
+      'neutral': '➖'
+    }[item.sentiment || 'neutral'];
+
     newsItem.innerHTML = `
       <a href="#" class="news-headline">${item.headline}</a>
       <div class="news-meta">
         <span class="news-source">${item.source}</span>
         <span class="news-time">${item.time}</span>
+        <span class="news-sentiment sentiment-${item.sentiment || 'neutral'}">${sentimentEmoji} ${item.sentiment || 'neutral'}</span>
       </div>
       <div class="news-tags">
         ${item.tags.map(tag => `<span class="news-tag">${tag}</span>`).join('')}
       </div>
     `;
-    
+
     feed.appendChild(newsItem);
   });
+}
+
+// Export data functions
+function exportToCSV() {
+  const headers = ['Symbol', 'Name', 'Short Interest %', 'Short Interest Shares', 'Days to Cover', 'Price', 'Change %'];
+  const rows = stockData.map(stock => [
+    stock.symbol,
+    stock.name,
+    stock.shortInterestPercent,
+    stock.shortInterestShares,
+    stock.daysToCover,
+    stock.price,
+    stock.changePercent
+  ]);
+
+  const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+  downloadFile(csv, 'ai-short-interest-data.csv', 'text/csv');
+}
+
+function exportToJSON() {
+  const data = {
+    exportDate: new Date().toISOString(),
+    stocks: stockData,
+    institutionalActivity: institutionalActivity,
+    news: newsItems
+  };
+
+  const json = JSON.stringify(data, null, 2);
+  downloadFile(json, 'ai-short-interest-data.json', 'application/json');
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 // Open Company Modal
@@ -998,6 +1054,17 @@ function setupEventListeners() {
   document.getElementById('addAlertRule').addEventListener('click', showAddAlertForm);
   document.getElementById('saveAlert').addEventListener('click', saveAlertRule);
   document.getElementById('cancelAlert').addEventListener('click', hideAddAlertForm);
+
+  // Export menu toggle
+  document.getElementById('exportBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const dropdown = document.getElementById('exportDropdown');
+    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+  });
+
+  document.addEventListener('click', () => {
+    document.getElementById('exportDropdown').style.display = 'none';
+  });
 }
 
 // Alerts and Notifications
